@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Integratek Academy | Plataforma de Estudos</title>
+<meta name="description" content="Plataforma de cursos da Integratek Solutions — Webdesign com IA e mais trilhas.">
+<link rel="icon" type="image/webp" href="images/logo.webp">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<!-- ═══ TOP BAR ═══ -->
+<header class="topbar" id="topbar">
+  <div class="topbar-left">
+    <button class="mtoggle" id="menuBtn" aria-label="Menu">☰</button>
+    <a class="topbar-brand" onclick="app.goHome()">
+      <img class="topbar-logo" src="images/logo.webp" alt="">
+      <div class="topbar-name">
+        <span class="tn-main" id="platformName">Integratek Academy</span>
+        <span class="tn-sub" id="platformTagline">Plataforma de Estudos</span>
+      </div>
+    </a>
+  </div>
+  <div class="topbar-center">
+    <div class="topbar-search">
+      <svg class="ts-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input class="search-inp" type="text" placeholder="Buscar curso ou aula..." id="searchInput" autocomplete="off">
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="topbar-stat" title="Progresso geral">
+      <div class="ts-bar"><div class="ts-bar-fill" id="globalBar"></div></div>
+      <span class="ts-pct" id="globalPct">0%</span>
+    </div>
+  </div>
+</header>
+
+<!-- ═══ BODY LAYOUT ═══ -->
+<div class="app-body" id="appBody">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-inner">
+      <nav class="course-nav" id="courseNav"></nav>
+    </div>
+    <div class="sidebar-footer">
+      <a href="#" onclick="app.goHome(); return false;">🏠 Início</a>
+      <span class="footer-ver">v2.0 · Integratek Solutions</span>
+    </div>
+  </aside>
+  
+  <!-- MAIN -->
+  <main class="main" id="mainEl">
+    <div class="main-in" id="mainContent"></div>
+  </main>
+</div>
+
+<!-- MOBILE OVERLAY -->
+<div class="overlay" id="overlay"></div>
+
+<script src="js/hls.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
