@@ -1,0 +1,30 @@
+# Vídeos locais (baixados com baixar_videos.py)
+videos/*.mp4
+!videos/.gitkeep
+
+# Logs
+*.log
+*_log.txt
+
+# Sistema
+.DS_Store
+Thumbs.db
+__pycache__/
+data/courses.json.bak  
+
+# Temporarios de download
+*.part.mp4
+*.tmp
+*.partial
+
+# Ambiente/editor
+.venv/
+venv/
+node_modules/
+.idea/
+.vscode/
+
+# Dados locais fora do repo
+loja_token.json
+lojasaas_content.json
+boranuvem_raw.json

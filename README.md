@@ -171,3 +171,10 @@ Edite `data/courses.json` e adicione um novo objeto no array `"courses"`:
 - Scripts de scraping/downloader vivem fora do repo (pasta `..\`) e não tocam o código da SPA.
 - `master` com proteção básica: sem force-push e sem deleção acidental da branch.
 - `.gitattributes` define fim de linha LF para todo mundo (evita ruído de CRLF no diff).
+
+## 🛠 Fluxo de publicação
+
+- Código (privado): `integratek-academy-src` → pasta `D:\webdesign-ia\integratek-academy`.
+- Site estático (público, Pages exige público): `integratek-academy` → pasta `D:\webdesign-ia\site_pub`.
+- Depois de mudar código/dados: `git commit && git push` no repo de código e depois `python ..\publicar_site.py` para sincronizar o site.
+- Os MP4 não vão para o git: online usa streaming (HLS/Vimeo/YouTube); offline usa os MP4 locais.
