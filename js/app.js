@@ -37,8 +37,8 @@ const app = {
       
       this.buildNav();
       this.updateGlobalProgress();
-      this.goHome();
       this.bindEvents();
+      this.routeFromHash();
     } catch (e) {
       console.error('Erro ao carregar dados:', e);
       document.getElementById('mainContent').innerHTML = `
@@ -54,10 +54,35 @@ const app = {
     document.getElementById('menuBtn').addEventListener('click', () => this.toggleDrawer());
     document.getElementById('searchInput').addEventListener('input', (e) => this.doSearch(e.target.value));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.closeDrawer(); });
+    window.addEventListener('hashchange', () => this.routeFromHash());
   },
 
   // === NAVIGATION ===
+  setHash(hash) {
+    if (location.hash !== hash) history.replaceState(null, '', hash || location.pathname);
+  },
+  routeFromHash() {
+    const m = location.hash.match(/^#\/(aula|curso)\/([^/]+)/);
+    if (!m) { this.goHome(); return; }
+    if (m[1] === 'curso') {
+      const ci = this.courses.findIndex(c => c.id === decodeURIComponent(m[2]));
+      if (ci >= 0) { this.openCourse(ci); return; }
+    } else {
+      for (let ci = 0; ci < this.courses.length; ci++) {
+        const li = this.courses[ci].lessons.findIndex(l => l.id === decodeURIComponent(m[2]));
+        if (li >= 0) { this.openLesson(ci, li); return; }
+      }
+    }
+    this.goHome();
+  },
+  copyLessonLink() {
+    const url = `${location.origin}${location.pathname}#/aula/${encodeURIComponent(this.currentLessonId)}`;
+    const done = () => alert('Link da aula copiado!');
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(done).catch(() => prompt('Copie o link:', url));
+    else prompt('Copie o link:', url);
+  },
   goHome() {
+    this.setHash('');
     this.currentView = 'home';
     this.currentCourseIdx = -1;
     this.currentLessonId = null;
@@ -141,6 +166,7 @@ const app = {
   },
 
   openCourse(idx) {
+    this.setHash('#/curso/' + encodeURIComponent(this.courses[idx].id));
     this.currentView = 'course';
     this.currentCourseIdx = idx;
     this.currentLessonId = null;
@@ -194,6 +220,7 @@ const app = {
   },
 
   openLesson(courseIdx, lessonIdx) {
+    this.setHash('#/aula/' + encodeURIComponent(this.courses[courseIdx].lessons[lessonIdx].id));
     this.currentView = 'lesson';
     this.currentCourseIdx = courseIdx;
     const c = this.courses[courseIdx];
@@ -245,6 +272,7 @@ const app = {
         </div>
         
         <div class="action-row">
+          <button class="act-btn" onclick="app.copyLessonLink()">Copiar link da aula</button>
           <button class="act-btn btn-done ${isDone ? 'is-done' : ''}" onclick="app.toggleDone('${l.id}', ${courseIdx}, ${lessonIdx})">
             ${isDone ? '✅ Concluída' : '○ Marcar como concluída'}
           </button>
