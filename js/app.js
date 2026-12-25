@@ -281,6 +281,7 @@ const app = {
       url.match(/[?&]v=([A-Za-z0-9_-]{6,})/) ||
       url.match(/youtube\.com\/(?:shorts\/|embed\/)([A-Za-z0-9_-]{6,})/);
     if (m) return { kind: 'youtube', embed: 'https://www.youtube.com/embed/' + m[1] };
+    if (/pandavideo\.com\.br\/embed\//.test(url)) return { kind: 'pandavideo', embed: url };
     return { kind: 'file' };
   },
 
@@ -315,7 +316,7 @@ const app = {
 
     // Sem MP4 offline -> player remoto (Vimeo / YouTube) ou streaming
     const remote = () => {
-      if (info && (info.kind === 'vimeo' || info.kind === 'youtube')) {
+      if (info && (info.kind === 'vimeo' || info.kind === 'youtube' || info.kind === 'pandavideo')) {
         const wrap = document.querySelector('.player-wrap');
         if (wrap) {
           wrap.innerHTML = '<div class="player-iframe"><iframe src="' + info.embed +
