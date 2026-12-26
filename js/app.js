@@ -190,29 +190,54 @@ const app = {
       </div>
       <div class="course-detail">`;
     
-    let lastModule = null;
+    // Agrupa por módulo na ordem real, preservando o índice global da aula
+    const groups = [];
     c.lessons.forEach((l, i) => {
-      if (l.module && l.module !== lastModule) {
-        lastModule = l.module;
-        html += `<div class="ld-module">${l.module}</div>`;
-      } else if (!l.module && lastModule) {
-        lastModule = null;
-      }
-      const hasT = !!l.transcription;
-      const hasV = !!l.video;
-      const icon = this.completed[l.id] ? '✅' : (hasV ? '▶️' : (hasT ? '📝' : '📄'));
-      const mins = hasT ? Math.max(1, Math.ceil(l.transcription.length / 500)) : 0;
-      html += `
+      const mod = l.module || 'Sem módulo';
+      const last = groups[groups.length - 1];
+      if (!last || last.module !== mod) groups.push({ module: mod, items: [] });
+      groups[groups.length - 1].items.push([l, i]);
+    });
+    const anchor = (name) => 'mod-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    const gmeta = (g) => {
+      const done = g.items.filter(([l]) => this.completed[l.id]).length;
+      return { done, total: g.items.length, pct: g.items.length ? Math.round((done / g.items.length) * 100) : 0 };
+    };
+
+    if (groups.length > 1) {
+      html += '<div class="module-index">';
+      groups.forEach(g => {
+        const m = gmeta(g);
+        html += `<button class="module-chip" onclick="document.getElementById('${anchor(g.module)}')?.scrollIntoView({behavior:'smooth',block:'start'})">${g.module} <span>${m.done}/${m.total}</span></button>`;
+      });
+      html += '</div>';
+    }
+
+    groups.forEach(g => {
+      const m = gmeta(g);
+      html += `<div class="ld-section">
+        <div class="ld-module" id="${anchor(g.module)}">${g.module}
+          <span class="ld-module-meta">${m.done}/${m.total} feitas · ${m.pct}%</span>
+          <span class="ld-module-bar"><span style="width:${m.pct}%"></span></span>
+        </div>`;
+      g.items.forEach(([l, i]) => {
+        const hasT = !!l.transcription;
+        const hasV = !!l.video;
+        const icon = this.completed[l.id] ? '✅' : (hasV ? '▶️' : (hasT ? '📖' : '📄'));
+        const mins = hasT ? Math.max(1, Math.ceil(l.transcription.length / 500)) : 0;
+        html += `
         <div class="ld-item" onclick="app.openLesson(${idx}, ${i})">
           <span class="ld-icon">${icon}</span>
           <div class="ld-info">
             <div class="ld-title">${i + 1}. ${l.title}</div>
-            <div class="ld-meta">${hasV ? '🎬 Vídeo · ' : ''}${mins ? `~${mins} min leitura` : (hasT ? 'Leitura' : 'Sem conteúdo')}</div>
+            <div class="ld-meta">${hasV ? '🎥 Vídeo · ' : ''}${mins ? `~${mins} min leitura` : (hasT ? 'Leitura' : 'Sem conteúdo')}</div>
           </div>
           <span class="ld-arrow">→</span>
         </div>`;
+      });
+      html += '</div>';
     });
-    
+
     html += '</div>';
     document.getElementById('mainContent').innerHTML = html;
     document.getElementById('mainEl').scrollTop = 0;
