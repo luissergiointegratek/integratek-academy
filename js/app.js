@@ -328,13 +328,13 @@ const app = {
   // === VIDEO PLAYER (MP4 local / HLS / Vimeo / YouTube) ===
   parseVideoSrc(url) {
     if (!url) return null;
+    if (/pandavideo\.com\.br\/embed\//.test(url)) return { kind: 'pandavideo', embed: url };
     let m = url.match(/vimeo\.com\/(?:video\/|player\.vimeo\.com\/video\/)?(\d+)/);
     if (m) return { kind: 'vimeo', embed: 'https://player.vimeo.com/video/' + m[1] };
     m = url.match(/youtu\.be\/([A-Za-z0-9_-]{6,})/) ||
-      url.match(/[?&]v=([A-Za-z0-9_-]{6,})/) ||
-      url.match(/youtube\.com\/(?:shorts\/|embed\/)([A-Za-z0-9_-]{6,})/);
+      url.match(/youtube\.com\/(?:shorts\/|embed\/)([A-Za-z0-9_-]{6,})/) ||
+      url.match(/youtube\.com\/watch\?[^\"]*[?&]v=([A-Za-z0-9_-]{6,})/);
     if (m) return { kind: 'youtube', embed: 'https://www.youtube.com/embed/' + m[1] };
-    if (/pandavideo\.com\.br\/embed\//.test(url)) return { kind: 'pandavideo', embed: url };
     return { kind: 'file' };
   },
 
