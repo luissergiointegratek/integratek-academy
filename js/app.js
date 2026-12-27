@@ -383,13 +383,27 @@ const app = {
       if (lesson.video) startHls(lesson.video);
     };
 
-    // Prefere MP4 local (offline); senao cai no player remoto
+    // MP4 público é usado quando o arquivo local não está disponível no site.
+    const usePublic = (url) => {
+      const video = document.getElementById('videoPlayer');
+      if (!video) return;
+      video.src = url;
+      video.addEventListener('loadedmetadata', () => video.play().catch(() => {}));
+      video.addEventListener('error', remote, { once: true });
+    };
+
+    const remoteOrPublic = () => {
+      if (lesson.videoPublic) usePublic(lesson.videoPublic);
+      else remote();
+    };
+
+    // Prefere MP4 local (offline); depois MP4 público; por último, player remoto.
     if (lesson.videoLocal) {
       fetch(lesson.videoLocal, { method: 'HEAD' })
-        .then(r => (r.ok ? useLocal(lesson.videoLocal) : remote()))
-        .catch(remote);
+        .then(r => (r.ok ? useLocal(lesson.videoLocal) : remoteOrPublic()))
+        .catch(remoteOrPublic);
     } else {
-      remote();
+      remoteOrPublic();
     }
   },
 
