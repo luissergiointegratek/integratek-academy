@@ -296,6 +296,8 @@ const app = {
           }
         </div>
         
+        ${this.renderFiles(l.files)}
+
         <div class="action-row">
           <button class="act-btn" onclick="app.copyLessonLink()">Copiar link da aula</button>
           <button class="act-btn btn-done ${isDone ? 'is-done' : ''}" onclick="app.toggleDone('${l.id}', ${courseIdx}, ${lessonIdx})">
@@ -397,6 +399,23 @@ const app = {
       this.hls.destroy();
       this.hls = null;
     }
+  },
+
+  renderFiles(files) {
+    if (!files || !files.length) return '';
+    const items = files.map(file => {
+      const url = file.local_url || file.local || file.url || '';
+      const name = this.escapeHtml(file.name || 'Arquivo');
+      const size = Number(file.local_size || file.size || 0);
+      const label = size ? ` <span>${(size / 1048576).toFixed(1)} MB</span>` : '';
+      if (!url) return `<span class="file-item">${name}${label}</span>`;
+      const safeUrl = this.escapeHtml(url).replace(/"/g, '&quot;');
+      return `<a class="file-item" href="${safeUrl}" target="_blank" rel="noopener" download>${name}${label}</a>`;
+    }).join('');
+    return `<div class="files-section">
+      <div class="trans-header"><div class="trans-title">📎 Anexos</div></div>
+      <div class="files-list">${items}</div>
+    </div>`;
   },
 
   // === PROGRESS ===
